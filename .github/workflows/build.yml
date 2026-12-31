@@ -1,0 +1,49 @@
+name: HH3D NX build
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      player_image:
+        description: "Optional trusted devkitA64 image with compatible Switch libmpv and mpv.pc (blank = catalog only)"
+        type: string
+        default: ""
+permissions:
+  contents: read
+jobs:
+  host-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y g++ pkg-config libcurl4-openssl-dev
+      - run: bash tests/run.sh
+  catalog:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkita64:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build catalog NRO
+        run: |
+          make -j2 PLAYER=0
+          test -s HH3D-NX.nro
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HH3D-NX-catalog
+          path: HH3D-NX.nro
+          if-no-files-found: error
+  experimental-player:
+    if: github.event_name == 'workflow_dispatch' && inputs.player_image != ''
+    runs-on: ubuntu-latest
+    container:
+      image: ${{ inputs.player_image }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build player NRO
+        run: |
+          make -j2 PLAYER=1
+          test -s HH3D-NX.nro
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HH3D-NX-experimental-player
+          path: HH3D-NX.nro
+          if-no-files-found: error

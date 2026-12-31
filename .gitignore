@@ -1,0 +1,9 @@
+build-player*/
+*.nro
+*.elf
+*.nacp
+*.map
+sd-card/switch/hh3dnx/cacert.pem
+sd-card/switch/hh3dnx/catalog.txt
+sd-card/switch/hh3dnx/recent.txt
+sd-card/switch/hh3dnx/sources.tsv
